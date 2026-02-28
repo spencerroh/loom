@@ -9,7 +9,8 @@
 ```
 rest-api-proxy/
 ├── backend/    # Node.js + Express + SQLite
-└── frontend/   # Next.js + shadcn/ui + Tailwind CSS
+├── frontend/   # Next.js + shadcn/ui + Tailwind CSS
+└── test/       # 개발용 Echo 테스트 서버
 ```
 
 ---
@@ -142,6 +143,46 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -d '{"name": "test"}' \
   http://localhost:3001/proxy/api/v1/items
+```
+
+---
+
+## 테스트 서버
+
+`test/test-server.js`는 업스트림 사내 시스템 대신 사용할 수 있는 Echo 서버입니다.
+수신한 요청 정보를 콘솔에 출력하고, 요청 내용을 JSON으로 그대로 반환합니다.
+프록시가 `INTERNAL_ACCESS_TOKEN`을 올바르게 첨부하는지 확인할 때 유용합니다.
+
+### 실행
+
+```bash
+# 기본 포트 4000
+node test/test-server.js
+
+# 포트 지정
+node test/test-server.js 5000
+```
+
+### 백엔드 연동
+
+`.env`의 `INTERNAL_BASE_URL`을 테스트 서버로 변경한 뒤 백엔드를 재시작합니다.
+
+```
+INTERNAL_BASE_URL=http://localhost:4000
+```
+
+### 콘솔 출력 예시
+
+```
+════════════════════════════════════════════════════════════
+[2026-02-28T01:00:00.000Z]  GET  /api/v1/users
+────────────────────────────────────────────────────────────
+[Headers]
+  authorization: Bearer <INTERNAL_ACCESS_TOKEN>
+  content-type: application/json
+  host: localhost:4000
+[Body]  (없음)
+════════════════════════════════════════════════════════════
 ```
 
 ---

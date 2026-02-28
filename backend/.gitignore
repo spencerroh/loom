@@ -1,0 +1,5 @@
+node_modules/
+.env
+db/proxy.db
+db/proxy.db-shm
+db/proxy.db-wal
